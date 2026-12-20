@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61,<76", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "git-reclaim"
+version = "0.1.0"
+description = "Searchable Tree-sitter index of deleted functions, methods, classes, and types across Git history"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = [
+    "tree-sitter>=0.23.0,<0.25",
+    "tree-sitter-python>=0.23.0,<0.25",
+    "tree-sitter-javascript>=0.23.0,<0.25",
+    "tree-sitter-typescript>=0.23.0,<0.25",
+    "tree-sitter-go>=0.23.0,<0.25",
+    "tree-sitter-rust>=0.23.0,<0.25",
+]
+
+[project.scripts]
+git-reclaim = "git_reclaim.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
