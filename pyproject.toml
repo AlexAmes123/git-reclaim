@@ -9,6 +9,30 @@ description = "Searchable Tree-sitter index of deleted functions, methods, class
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
+authors = [{ name = "Alex Ames" }]
+keywords = [
+    "git",
+    "tree-sitter",
+    "sqlite",
+    "fts5",
+    "cli",
+    "code-search",
+    "archaeology",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Version Control :: Git",
+    "Topic :: Text Processing :: Indexing",
+]
 dependencies = [
     "tree-sitter>=0.23.0,<0.25",
     "tree-sitter-python>=0.23.0,<0.25",
@@ -17,6 +41,12 @@ dependencies = [
     "tree-sitter-go>=0.23.0,<0.25",
     "tree-sitter-rust>=0.23.0,<0.25",
 ]
+
+[project.urls]
+Homepage = "https://github.com/AlexAmes123/git-reclaim"
+Repository = "https://github.com/AlexAmes123/git-reclaim"
+Issues = "https://github.com/AlexAmes123/git-reclaim/issues"
+Changelog = "https://github.com/AlexAmes123/git-reclaim/blob/main/CHANGELOG.md"
 
 [project.scripts]
 git-reclaim = "git_reclaim.cli:main"
