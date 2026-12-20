@@ -8,7 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- C# (`.cs`) support using `tree-sitter-c-sharp==0.23.1` for classes, structs, records, interfaces, enums, delegates, methods, constructors, and top-level local functions.
+- C# (`.cs`) support using `tree-sitter-c-sharp==0.23.0` for classes, structs, records, interfaces, enums, delegates, methods, constructors, and top-level local functions.
 - Language aliases `c#`, `cs`, and `c-sharp` resolving to `csharp` in CLI and store filtering.
 - `csharp` option in the local web viewer language dropdown.
 
