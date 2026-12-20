@@ -208,6 +208,12 @@ class BlobReader:
             self._proc.wait(timeout=3)
         except Exception:
             self._proc.kill()
+        for stream in (self._proc.stdout, self._proc.stderr):
+            if stream is not None:
+                try:
+                    stream.close()
+                except OSError:
+                    pass
         self._proc = None
 
     def read_blob(self, sha: Optional[str]) -> Optional[bytes]:
