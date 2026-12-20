@@ -34,7 +34,7 @@ git-reclaim search [query] [--repo PATH] [--db PATH] [--lang LANG] [--kind KIND]
 | `query` | `""` | Full-text query sanitized into quoted FTS5 terms. Supports trailing `*` prefix matching. |
 | `--repo PATH` | `.` | Path inside the target Git repository. |
 | `--db PATH` | `<git-dir>/reclaim.sqlite` | Custom SQLite database path. |
-| `--lang LANG` | none | Exact language filter (`python`, `javascript`, `typescript`, `tsx`, `go`, `rust`). |
+| `--lang LANG` | none | Exact language filter (`python`, `javascript`, `typescript`, `tsx`, `go`, `rust`, `csharp`; aliases `c#`, `cs`). |
 | `--kind KIND` | none | Exact symbol kind filter (`function`, `method`, `class`, `type`). |
 | `--author TEXT` | none | Case-insensitive substring match against `deleted_by`. |
 | `--path GLOB` | none | SQLite `GLOB` pattern match against `file_path`. Supports `*` and `?`. |

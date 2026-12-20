@@ -4,6 +4,14 @@ All notable changes to this project appear in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- C# (`.cs`) support using `tree-sitter-c-sharp==0.23.1` for classes, structs, records, interfaces, enums, delegates, methods, constructors, and top-level local functions.
+- Language aliases `c#`, `cs`, and `c-sharp` resolving to `csharp` in CLI and store filtering.
+- `csharp` option in the local web viewer language dropdown.
+
 ## [0.1.0] - 2026-12-20
 
 ### Added

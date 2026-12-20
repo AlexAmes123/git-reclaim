@@ -141,6 +141,50 @@ pub fn helper() -> usize {
         self.assertIn(("method", "Worker.start"), keys)
         self.assertIn(("function", "helper"), keys)
 
+    def test_csharp_classes_records_interfaces_methods_and_attributes(self) -> None:
+        src = b"""
+namespace Billing;
+
+[Serializable]
+public class InvoiceService
+{
+    public InvoiceService(int timeout) {}
+
+    [HttpGet("/invoices")]
+    public string GetInvoice(int id) => id.ToString();
+}
+
+public record Invoice(int Id, decimal Total);
+public struct Money { public decimal Amount; }
+public interface IBiller { void Charge(decimal amount); }
+public enum Status { Pending, Paid }
+public delegate void OnCharged(int id);
+static int Add(int a, int b) => a + b;
+"""
+        syms = extract_symbols(src, spec_for_name("csharp"))  # type: ignore[arg-type]
+        by_key = {(s.kind, s.qualified_name): s for s in syms}
+
+        self.assertIn(("class", "InvoiceService"), by_key)
+        self.assertIn(("method", "InvoiceService.InvoiceService"), by_key)
+        self.assertIn(("method", "InvoiceService.GetInvoice"), by_key)
+        self.assertIn(("type", "Invoice"), by_key)
+        self.assertIn(("type", "Money"), by_key)
+        self.assertIn(("type", "IBiller"), by_key)
+        self.assertIn(("method", "IBiller.Charge"), by_key)
+        self.assertIn(("type", "Status"), by_key)
+        self.assertIn(("type", "OnCharged"), by_key)
+        self.assertIn(("function", "Add"), by_key)
+
+        get_inv = by_key[("method", "InvoiceService.GetInvoice")]
+        self.assertTrue(get_inv.body.startswith("[HttpGet"))
+        self.assertTrue(get_inv.signature.startswith("public string GetInvoice"))
+
+    def test_language_aliases(self) -> None:
+        for alias in ("csharp", "c#", "cs", "C#", "CS"):
+            spec = spec_for_name(alias)
+            self.assertIsNotNone(spec)
+            self.assertEqual(spec.name, "csharp")  # type: ignore[union-attr]
+
     def test_normalize_body_hash_ignores_whitespace(self) -> None:
         h1 = normalize_body_hash("def f():\n    return 1\n")
         h2 = normalize_body_hash("  def f():\n\n\t\treturn 1   ")

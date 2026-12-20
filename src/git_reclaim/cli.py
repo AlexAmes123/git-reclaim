@@ -210,7 +210,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_search.add_argument("query", nargs="?", default="", help="Full-text search query")
     p_search.add_argument("--repo", default=".", help="Path to Git repository (default: .)")
     p_search.add_argument("--db", help="Custom SQLite index path")
-    p_search.add_argument("--lang", help="Filter by language (python, javascript, typescript, tsx, go, rust)")
+    p_search.add_argument(
+        "--lang",
+        help="Filter by language (python, javascript, typescript, tsx, go, rust, csharp; aliases: c#, cs)",
+    )
     p_search.add_argument("--kind", help="Filter by kind (function, method, class, type)")
     p_search.add_argument("--author", help="Filter by deleting author substring")
     p_search.add_argument("--path", help="Filter by file path GLOB pattern")

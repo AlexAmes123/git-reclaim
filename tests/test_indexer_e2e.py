@@ -131,6 +131,56 @@ class TestIndexerE2E(unittest.TestCase):
             self.assertEqual(stats3.commits_scanned, 6)
             self.assertEqual(stats3.deleted_found, 2)
 
+    def test_csharp_indexing_and_alias_search(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "cs_repo"
+            repo.mkdir()
+            _git(repo, "init", "-b", "main")
+            _git(repo, "config", "user.name", "Test User")
+            _git(repo, "config", "user.email", "test@example.com")
+
+            (repo / "Billing.cs").write_text(
+                "namespace Billing;\n\n"
+                "public record LegacyInvoice(int Id, decimal Total);\n\n"
+                "public class PaymentService\n"
+                "{\n"
+                "    public bool RetryCharge(string cardId)\n"
+                "    {\n"
+                "        return cardId.Length > 0;\n"
+                "    }\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            _git(repo, "add", "Billing.cs")
+            _git(repo, "commit", "-m", "Add C# billing code")
+
+            (repo / "Billing.cs").write_text(
+                "namespace Billing;\n\n"
+                "public class PaymentService\n"
+                "{\n"
+                "    public bool Charge(string cardId) => true;\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            _git(repo, "add", "Billing.cs")
+            _git(repo, "commit", "-m", "Remove LegacyInvoice and RetryCharge")
+
+            db_path = default_db_path(repo)
+            stats = index_repository(repo, db_path)
+            self.assertEqual(stats.commits_scanned, 2)
+            self.assertEqual(stats.deleted_found, 2)
+
+            with ReclaimStore(db_path) as store:
+                via_alias = store.search("", lang="c#")
+                via_short = store.search("", lang="cs")
+                via_name = store.search("RetryCharge", lang="csharp")
+
+                self.assertEqual(len(via_alias), 2)
+                self.assertEqual({s.name for s in via_short}, {"LegacyInvoice", "RetryCharge"})
+                self.assertEqual(len(via_name), 1)
+                self.assertEqual(via_name[0].language, "csharp")
+                self.assertEqual(via_name[0].lifespan_commits, 1)
+
 
 if __name__ == "__main__":
     unittest.main()

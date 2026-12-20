@@ -235,6 +235,90 @@ def _extract_rust(node: Node, source: bytes, container: Optional[str], out: list
         _extract_rust(child, source, container, out)
 
 
+def _csharp_signature(text: str) -> str:
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped and not stripped.startswith("["):
+            return stripped[:_MAX_SIGNATURE_LEN]
+    return _extract_signature(text)
+
+
+def _make_csharp_symbol(
+    kind: str,
+    name: str,
+    container: Optional[str],
+    node: Node,
+    source: bytes,
+) -> Symbol:
+    body = _node_text(node, source)
+    sig = _csharp_signature(body)
+    qualified = f"{container}.{name}" if container else name
+    return Symbol(
+        kind=kind,
+        name=name,
+        qualified_name=qualified,
+        signature=sig,
+        body=body,
+        body_hash=normalize_body_hash(body),
+        start_line=node.start_point[0] + 1,
+        end_line=node.end_point[0] + 1,
+    )
+
+
+def _extract_csharp(node: Node, source: bytes, container: Optional[str], out: list[Symbol]) -> None:
+    ntype = node.type
+
+    if ntype == "class_declaration":
+        name = _name_from_field(node, source)
+        if name:
+            out.append(_make_csharp_symbol("class", name, container, node, source))
+            body = node.child_by_field_name("body")
+            if body is not None:
+                next_container = f"{container}.{name}" if container else name
+                for child in body.children:
+                    _extract_csharp(child, source, next_container, out)
+        return
+
+    if ntype in ("struct_declaration", "record_declaration", "interface_declaration"):
+        name = _name_from_field(node, source)
+        if name:
+            out.append(_make_csharp_symbol("type", name, container, node, source))
+            body = node.child_by_field_name("body")
+            if body is not None:
+                next_container = f"{container}.{name}" if container else name
+                for child in body.children:
+                    _extract_csharp(child, source, next_container, out)
+        return
+
+    if ntype in ("enum_declaration", "delegate_declaration"):
+        name = _name_from_field(node, source)
+        if name:
+            out.append(_make_csharp_symbol("type", name, container, node, source))
+        return
+
+    if ntype == "method_declaration":
+        name = _name_from_field(node, source)
+        if name:
+            kind = "method" if container else "function"
+            out.append(_make_csharp_symbol(kind, name, container, node, source))
+        return
+
+    if ntype == "constructor_declaration":
+        name = _name_from_field(node, source)
+        if name:
+            out.append(_make_csharp_symbol("method", name, container, node, source))
+        return
+
+    if ntype == "local_function_statement" and container is None:
+        name = _name_from_field(node, source)
+        if name:
+            out.append(_make_csharp_symbol("function", name, None, node, source))
+        return
+
+    for child in node.children:
+        _extract_csharp(child, source, container, out)
+
+
 def extract_symbols(source_bytes: bytes, spec: LanguageSpec) -> list[Symbol]:
     if not source_bytes:
         return []
@@ -250,4 +334,6 @@ def extract_symbols(source_bytes: bytes, spec: LanguageSpec) -> list[Symbol]:
         _extract_go(root, source_bytes, out)
     elif spec.name == "rust":
         _extract_rust(root, source_bytes, None, out)
+    elif spec.name == "csharp":
+        _extract_csharp(root, source_bytes, None, out)
     return out

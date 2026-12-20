@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Optional
 
 from .git_reader import resolve_git_dir
+from .languages import normalize_language
 from .models import DeletedSymbol
 
 _SCHEMA_SQL = """
@@ -297,7 +298,7 @@ class ReclaimStore:
 
         if lang:
             clauses.append("d.language = ?")
-            params.append(lang.lower())
+            params.append(normalize_language(lang))
         if kind:
             clauses.append("d.kind = ?")
             params.append(kind.lower())

@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 from typing import Callable, Optional
 
+import tree_sitter_c_sharp
 import tree_sitter_go
 import tree_sitter_javascript
 import tree_sitter_python
@@ -56,7 +57,19 @@ LANGUAGE_SPECS: tuple[LanguageSpec, ...] = (
         comment_prefix="//",
         loader=tree_sitter_rust.language,
     ),
+    LanguageSpec(
+        name="csharp",
+        extensions=(".cs",),
+        comment_prefix="//",
+        loader=tree_sitter_c_sharp.language,
+    ),
 )
+
+_LANGUAGE_ALIASES: dict[str, str] = {
+    "c#": "csharp",
+    "cs": "csharp",
+    "c-sharp": "csharp",
+}
 
 _EXT_TO_SPEC: dict[str, LanguageSpec] = {
     ext: spec for spec in LANGUAGE_SPECS for ext in spec.extensions
@@ -65,10 +78,15 @@ _EXT_TO_SPEC: dict[str, LanguageSpec] = {
 _NAME_TO_SPEC: dict[str, LanguageSpec] = {spec.name: spec for spec in LANGUAGE_SPECS}
 
 
+def normalize_language(name: str) -> str:
+    lowered = name.strip().lower()
+    return _LANGUAGE_ALIASES.get(lowered, lowered)
+
+
 def spec_for_path(file_path: str) -> Optional[LanguageSpec]:
     ext = PurePosixPath(file_path).suffix.lower()
     return _EXT_TO_SPEC.get(ext)
 
 
 def spec_for_name(name: str) -> Optional[LanguageSpec]:
-    return _NAME_TO_SPEC.get(name.lower())
+    return _NAME_TO_SPEC.get(normalize_language(name))

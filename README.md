@@ -103,6 +103,7 @@ git-reclaim serve --port 8765
 | TSX | `.tsx` | Same as TypeScript | `//` |
 | Go | `.go` | `function_declaration`, `method_declaration`, `type_spec` | `//` |
 | Rust | `.rs` | `function_item`, `function_signature_item`, `impl_item` methods, `struct_item`, `enum_item`, `trait_item` | `//` |
+| C# | `.cs` | `class_declaration`, `struct_declaration`, `record_declaration`, `interface_declaration`, `enum_declaration`, `delegate_declaration`, `method_declaration`, `constructor_declaration`, top-level `local_function_statement` | `//` |
 
 ## Documentation
 

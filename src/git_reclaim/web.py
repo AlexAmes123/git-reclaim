@@ -142,6 +142,7 @@ _HTML_PAGE = """<!doctype html>
     <option value="tsx">tsx</option>
     <option value="go">go</option>
     <option value="rust">rust</option>
+    <option value="csharp">csharp</option>
   </select>
   <select id="kind">
     <option value="">All kinds</option>
