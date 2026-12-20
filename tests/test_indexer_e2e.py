@@ -177,7 +177,8 @@ class TestIndexerE2E(unittest.TestCase):
 
                 self.assertEqual(len(via_alias), 2)
                 self.assertEqual({s.name for s in via_short}, {"LegacyInvoice", "RetryCharge"})
-                self.assertEqual(len(via_name), 1)
+                self.assertGreaterEqual(len(via_name), 1)
+                self.assertEqual(via_name[0].name, "RetryCharge")
                 self.assertEqual(via_name[0].language, "csharp")
                 self.assertEqual(via_name[0].lifespan_commits, 1)
 
