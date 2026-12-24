@@ -171,6 +171,10 @@ _HTML_PAGE = """<!doctype html>
   let selectedId = null;
   let timer = null;
 
+  function shellQuote(value) {
+    return "'" + String(value).replace(/'/g, "'\\''") + "'";
+  }
+
   function fmtDate(ts) {
     if (!ts) return "unknown";
     return new Date(ts * 1000).toISOString().slice(0, 10);
@@ -220,7 +224,7 @@ _HTML_PAGE = """<!doctype html>
     const copyCmdBtn = document.createElement("button");
     copyCmdBtn.textContent = "Copy restore CLI";
     copyCmdBtn.addEventListener("click", function () {
-      const cmd = "git-reclaim restore " + sym.id + " --to " + sym.file_path;
+      const cmd = "git-reclaim restore " + sym.id + " --to " + shellQuote(sym.file_path);
       navigator.clipboard.writeText(cmd).then(function () {
         copyCmdBtn.textContent = "Copied";
         setTimeout(function () { copyCmdBtn.textContent = "Copy restore CLI"; }, 1200);
