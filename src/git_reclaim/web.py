@@ -347,6 +347,20 @@ def _first_param(qs: dict[str, list[str]], key: str) -> Optional[str]:
     return val or None
 
 
+def _allowed_hosts(bind_host: str, bound_port: int) -> set[str]:
+    base_hosts = {"127.0.0.1", "localhost", "[::1]"}
+    normalized = bind_host.strip().lower()
+    if normalized and normalized not in ("0.0.0.0", "::"):
+        if ":" in normalized and not normalized.startswith("["):
+            base_hosts.add(f"[{normalized}]")
+        else:
+            base_hosts.add(normalized)
+    allowed = {f"{h}:{bound_port}" for h in base_hosts}
+    if bound_port == 80:
+        allowed.update(base_hosts)
+    return allowed
+
+
 def create_server(
     store: ReclaimStore,
     repo_name: str,
@@ -365,7 +379,28 @@ def create_server(
             self.end_headers()
             self.wfile.write(raw)
 
+        def _check_host_and_origin(self) -> bool:
+            bound_port = self.server.server_address[1]
+            allowed = _allowed_hosts(host, bound_port)
+            host_header = (self.headers.get("Host") or "").strip().lower()
+            if host_header not in allowed:
+                self._send_json({"error": "Forbidden host"}, HTTPStatus.FORBIDDEN)
+                return False
+            origin_header = (self.headers.get("Origin") or "").strip()
+            if origin_header:
+                parsed_origin = urlparse(origin_header)
+                if (
+                    parsed_origin.scheme not in ("http", "https")
+                    or parsed_origin.netloc.lower() not in allowed
+                ):
+                    self._send_json({"error": "Forbidden origin"}, HTTPStatus.FORBIDDEN)
+                    return False
+            return True
+
         def do_GET(self) -> None:  # noqa: N802
+            if not self._check_host_and_origin():
+                return
+
             parsed = urlparse(self.path)
             path = parsed.path
 
