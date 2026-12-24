@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import http.client
 import json
 import subprocess
 import sys
@@ -127,6 +128,37 @@ class TestCliAndWeb(unittest.TestCase):
                     with self.assertRaises(urllib.error.HTTPError) as ctx:
                         urllib.request.urlopen(f"{base}/api/symbol/999999")
                     self.assertEqual(ctx.exception.code, 404)
+
+                    # DNS rebinding and cross-origin checks
+                    for bad_headers in [
+                        {"Host": f"evil.example:{port}"},
+                        {"Host": "evil.example"},
+                        {"Host": f"127.0.0.1:{port}", "Origin": "https://evil.example"},
+                        {"Host": f"127.0.0.1:{port}", "Origin": "http://evil.example:8765"},
+                    ]:
+                        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+                        try:
+                            conn.request("GET", "/api/stats", headers=bad_headers)
+                            resp = conn.getresponse()
+                            resp.read()
+                            self.assertEqual(resp.status, 403, f"expected 403 for {bad_headers}")
+                        finally:
+                            conn.close()
+
+                    for ok_headers in [
+                        {"Host": f"localhost:{port}"},
+                        {"Host": f"[::1]:{port}"},
+                        {"Host": f"127.0.0.1:{port}", "Origin": f"http://127.0.0.1:{port}"},
+                        {"Host": f"localhost:{port}", "Origin": f"http://localhost:{port}"},
+                    ]:
+                        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+                        try:
+                            conn.request("GET", "/api/stats", headers=ok_headers)
+                            resp = conn.getresponse()
+                            resp.read()
+                            self.assertEqual(resp.status, 200, f"expected 200 for {ok_headers}")
+                        finally:
+                            conn.close()
                 finally:
                     server.shutdown()
                     server.server_close()
